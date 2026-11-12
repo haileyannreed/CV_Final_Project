@@ -1,0 +1,8 @@
+numpy
+pandas
+openpyxl
+opencv-python
+scikit-learn
+matplotlib
+torch
+torchvision
