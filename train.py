@@ -69,9 +69,17 @@ def dice_loss(logits, mask, smooth=1.0):
     return 1 - (2 * intersection + smooth) / (prob.sum() + mask.sum() + smooth)
 
 
+# focal loss (used in the DeltaSegment paper) --> cross-entropy that downweights easy pixels
+def focal_loss(logits, mask, gamma=2.0):
+    log_p = F.log_softmax(logits, dim=1).gather(1, mask.long().unsqueeze(1)).squeeze(1)
+    return (-(1 - log_p.exp()) ** gamma * log_p).mean()
+
+
 def compute_loss(logits, mask, loss_name):
     if loss_name == "dice":
         return dice_loss(logits, mask)
+    if loss_name == "focal":
+        return focal_loss(logits, mask)
     ce = F.cross_entropy(logits, mask.long())
     if loss_name == "ce":
         return ce
@@ -192,8 +200,8 @@ if __name__ == "__main__":
     parser.add_argument("--lr_patience", type=int, default=5, help="epochs before lr x0.1")
     parser.add_argument("--seed", type=int, default=1)
     # open questions --> easy to change
-    parser.add_argument("--loss", default="dice", choices=["dice", "ce", "dice_ce"],
-                        help="BUS-Set used dice; TODO confirm what DeltaSegment's paper used")
+    parser.add_argument("--loss", default="dice", choices=["dice", "focal", "ce", "dice_ce"],
+                        help="BUS-Set used dice; the DeltaSegment paper used focal (same loss for all its models)")
     parser.add_argument("--deltaseg_out_channels", type=int, default=3)
     # running
     parser.add_argument("--num_workers", type=int, default=4)
