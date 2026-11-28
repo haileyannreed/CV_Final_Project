@@ -64,6 +64,25 @@ def handle_rodtook(sheet, raw_dir, images_dir, masks_dir):
         shutil.copy(mask_path, os.path.join(masks_dir, name + ".png"))
 
 
+# Add BUS_UDIAT data used in ALL_IMAGES to images and masks directories
+def handle_udiat(sheet, raw_dir, images_dir, masks_dir):
+    udiat_dir = os.path.join(raw_dir, 'UDIAT', 'BUS')
+    rows = sheet[sheet["Origin_dataset"] == "BUS_UDIAT"]
+
+    for name in rows["Name"]:
+        name = str(name)                # ex) '000123'
+        # UDIAT stored in 2 folders: original & GT [NAME used alone in both, no _mask]
+        image_path = os.path.join(udiat_dir, 'original', name.zfill(6) + ".png")
+        mask_path = os.path.join(udiat_dir, 'GT', name.zfill(6) + ".png")
+
+        if not os.path.exists(image_path) or not os.path.exists(mask_path):
+            print("Missing: UDIAT:", name)
+            continue
+
+        shutil.copy(image_path, os.path.join(images_dir, name + ".png"))
+        shutil.copy(mask_path, os.path.join(masks_dir, name + ".png"))
+
+
 # Resize all images to 224x224 using bilinear resize & masks using nearest neighbor (preserve binary GTs)
 def resize_folder(folder, read_mode, interpolation):
     for filename in os.listdir(folder):
@@ -91,11 +110,12 @@ if __name__ == "__main__":
     # copy and rename into images/ & masks/
     handle_busi(sheet, args.raw_dir, images_dir, masks_dir)
     handle_rodtook(sheet, args.raw_dir, images_dir, masks_dir)
+    handle_udiat(sheet, args.raw_dir, images_dir, masks_dir)
 
     # resize all images to 224x224
     resize_folder(images_dir, cv2.IMREAD_COLOR, cv2.INTER_LINEAR)
     resize_folder(masks_dir, cv2.IMREAD_GRAYSCALE, cv2.INTER_NEAREST)
 
-    # print number of images & masks --> for BUSI & RODTOOK: expecting 791 of each
+    # print number of images & masks --> for BUSI & RODTOOK: expecting 791 of each, plus 163 for UDIAT = 954
     print("Images:", len(os.listdir(images_dir)))
     print("Masks:", len(os.listdir(masks_dir)))
