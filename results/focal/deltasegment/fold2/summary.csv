@@ -1,0 +1,5 @@
+dataset,n,dice_mean,dice_median,dice_std,dice_mean_above_0.5,iou_lesion_mean,iou_lesion_median,iou_mean,iou_median,accuracy_mean,detection_rate
+ALL,177,0.0447,0.0,0.1351,0.6751,0.0296,0.0,0.4776,0.4839,0.9258,0.1808
+BUSI,114,0.06,0.0,0.1591,0.6751,0.0405,0.0,0.4809,0.4843,0.9217,0.2105
+BUS_UDIAT,38,0.013,0.0,0.0675,,0.0079,0.0,0.4844,0.4888,0.9609,0.1053
+RODTOOK,25,0.0233,0.0,0.0674,,0.013,0.0,0.452,0.4678,0.891,0.16

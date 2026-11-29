@@ -25,6 +25,32 @@ Trained on AI4CE Edison (RTX 3090) with `scripts/run_all.sh`.
 
 Paired Wilcoxon test on per-image Dice (DeltaSegment vs U-Net): p < 0.001 overall, BUSI and UDIAT; p = 0.16 for RODTOOK.
 
+## Focal loss (the DeltaSegment paper's loss), same setup otherwise
+
+Results in `focal/`. Trained with `--loss focal`.
+
+| Dataset | Images | U-Net | DeltaSegment |
+|---|---|---|---|
+| All | 954 | 0.677 | 0.632 |
+| BUSI | 647 | 0.672 | 0.626 |
+| UDIAT | 163 | 0.649 | 0.603 |
+| RODTOOK | 144 | 0.731 | 0.694 |
+
+| Fold | U-Net | DeltaSegment |
+|---|---|---|
+| 1 | 0.733 | 0.713 |
+| 2 | 0.690 | 0.662 (rerun, seed 2) — first run collapsed: 0.045 |
+| 3 | 0.631 | 0.617 |
+| 4 | 0.701 | 0.536 |
+| 5 | 0.636 | 0.643 |
+
+DeltaSegment fold 2 (seed 1) collapsed: training Dice rose to 0.66 but validation Dice stayed near 0, so early stopping
+kept an epoch-3 model. A rerun with seed 2 trained normally. `focal/deltasegment_rerun/` uses the rerun for fold 2;
+`focal/deltasegment/` keeps the collapsed run (overall Dice 0.518).
+
+Paired Wilcoxon (per-image Dice): DeltaSegment vs U-Net with focal loss p < 0.001 overall (p < 0.03 on every dataset).
+Focal loss lowered both models compared with Dice loss (U-Net 0.709 → 0.677, DeltaSegment 0.675 → 0.632).
+
 ## Our U-Net vs the BUS-Set paper's U-Net (Thomas et al. 2023, Tables 3 & 4)
 
 | | Ours | BUS-Set |
