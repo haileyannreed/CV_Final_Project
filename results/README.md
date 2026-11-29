@@ -25,6 +25,22 @@ Trained on AI4CE Edison (RTX 3090) with `scripts/run_all.sh`.
 
 Paired Wilcoxon test on per-image Dice (DeltaSegment vs U-Net): p < 0.001 overall, BUSI and UDIAT; p = 0.16 for RODTOOK.
 
+## Our U-Net vs the BUS-Set paper's U-Net (Thomas et al. 2023, Tables 3 & 4)
+
+| | Ours | BUS-Set |
+|---|---|---|
+| Dice, mean (median) | 0.709 (0.846) | 0.707 (0.834) |
+| Lesion IoU, mean (median) | 0.616 (0.732) | 0.606 (0.709) |
+| Detection rate | 0.823 | 0.807 |
+
+| Dataset | Lesion | Ours | BUS-Set |
+|---|---|---|---|
+| BUSI | malignant / benign | 0.674 / 0.709 | 0.691 / 0.728 |
+| RODTOOK | malignant / benign | 0.781 / 0.706 | 0.776 / 0.719 |
+| UDIAT | malignant / benign | 0.671 / 0.737 | 0.665 / 0.763 |
+
+BUS-Set's overall numbers also include OASBUD (we don't have it yet). Note: the paper's table lists lr 1e-2 for U-Net, but their GitHub training script uses 1e-3 (what we used).
+
 ## Files
 - `<model>/summary_all_folds.csv` --> Dice, IoU, accuracy, detection rate (overall & per dataset)
 - `<model>/per_image_all_folds.csv` --> scores for every test image

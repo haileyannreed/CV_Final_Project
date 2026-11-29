@@ -15,7 +15,8 @@ Inputs --> pred_dir: one predicted mask per test image, named by image ID
        --> splits/ALL_IMAGES.xlsx: which dataset each image came from
 Metrics per image (same definitions as BUS-Set):
     dice     --> 2|pred & gt| / (|pred| + |gt|)
-    iou      --> mean of lesion IoU & background IoU
+    iou_lesion --> |pred & gt| / |pred | gt|  (the IoU reported in the BUS-Set paper tables)
+    iou      --> mean of lesion IoU & background IoU (BUS-Set analysis script)
     accuracy --> fraction of pixels labeled correctly
     detected --> 1 if the prediction is not empty and its center falls inside the ground truth lesion's box
 Output --> <out_dir>/per_image.csv and <out_dir>/summary.csv (one row per dataset + ALL)
@@ -42,6 +43,11 @@ def dice(gt, pred):
     return 2.0 * (gt & pred).sum() / total if total > 0 else 1.0     # both empty --> perfect
 
 
+def iou_lesion(gt, pred):
+    union = (gt | pred).sum()
+    return (gt & pred).sum() / union if union > 0 else 1.0
+
+
 # IoU averaged over the 2 classes (lesion, background) & pixel accuracy
 def iou_and_accuracy(gt, pred):
     ious = []
@@ -64,7 +70,8 @@ def detected(gt, pred):
 # score one image
 def score(gt, pred):
     iou, acc = iou_and_accuracy(gt, pred)
-    return {"dice": dice(gt, pred), "iou": iou, "accuracy": acc, "detected": detected(gt, pred)}
+    return {"dice": dice(gt, pred), "iou_lesion": iou_lesion(gt, pred), "iou": iou, "accuracy": acc,
+            "detected": detected(gt, pred)}
 
 
 # find every prediction file under pred_dir --> {image ID: path}
@@ -92,6 +99,8 @@ def summarize(per_image):
             "dice_median": g["dice"].median(),
             "dice_std": g["dice"].std(),
             "dice_mean_above_0.5": g.loc[g["dice"] > 0.5, "dice"].mean(),   # BUS-Set "mid dice"
+            "iou_lesion_mean": g["iou_lesion"].mean(),
+            "iou_lesion_median": g["iou_lesion"].median(),
             "iou_mean": g["iou"].mean(),
             "iou_median": g["iou"].median(),
             "accuracy_mean": g["accuracy"].mean(),
