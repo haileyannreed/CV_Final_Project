@@ -67,6 +67,29 @@ Focal loss lowered both models compared with Dice loss (U-Net 0.709 → 0.677, D
 
 BUS-Set's overall numbers also include OASBUD (we don't have it yet). Note: the paper's table lists lr 1e-2 for U-Net, but their GitHub training script uses 1e-3 (what we used).
 
+## Pseudo-color experiment (grayscale vs artificially colored input)
+
+Question: is DeltaSegment held back because ultrasound is grayscale? The raw scans are effectively grayscale
+(R = G = B in 100% of UDIAT and 98% of BUSI images; the rest only have small colored markers), so color was added
+artificially: each grayscale image was mapped with the JET colormap (`scripts/make_pseudocolor.py`), and the
+low-fidelity copy was made with K-means (K = 3, mode) on the 3-D RGB values, as in the original DeltaSegment.
+Everything else is identical to the Dice-loss runs above. Run with `scripts/run_rgb.sh`; results in `rgb/`;
+figure `figures/gray_vs_rgb.png`.
+
+| Dataset | U-Net gray | U-Net color | DeltaSegment gray | DeltaSegment color |
+|---|---|---|---|---|
+| All | 0.709 | 0.695 | 0.675 | 0.667 |
+| BUSI | 0.698 | 0.690 | 0.662 | 0.662 |
+| UDIAT | 0.716 | 0.672 | 0.680 | 0.653 |
+| RODTOOK | 0.751 | 0.745 | 0.730 | 0.707 |
+
+Per fold (color): U-Net 0.715 / 0.682 / 0.660 / 0.724 / 0.696; DeltaSegment 0.684 / 0.668 / 0.598 / 0.701 / 0.687.
+
+Paired Wilcoxon on per-image Dice (all 954 images): DeltaSegment gray vs color p = 0.027 (not significant at
+alpha = 0.01); U-Net gray vs color p < 0.001 (color is worse); with color input, U-Net still beats DeltaSegment
+(p < 0.001). Adding artificial color did not help DeltaSegment. The colormap carries the same information as the
+gray level, so this tests the representation, not real color information (as in stained histopathology).
+
 ## Files
 - `<model>/summary_all_folds.csv` --> Dice, IoU, accuracy, detection rate (overall & per dataset)
 - `<model>/per_image_all_folds.csv` --> scores for every test image
