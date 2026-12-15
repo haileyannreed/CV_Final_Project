@@ -3,4 +3,7 @@ processed/
 .venv/
 __pycache__/
 .ipynb_checkpoints/
-.DS_Store
+.DS_Storeruns/
+logs/
+*.zip
+.pyuser/
